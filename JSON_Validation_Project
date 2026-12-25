@@ -1,0 +1,369 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyMoWwl0jw8JWA5sIyVtt0Oa",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/subhikshaaids-maker/JSON_Validation_Project/blob/main/JSON_Validation_Project\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import json\n",
+        "\n",
+        "# Sample JSON data\n",
+        "data = {\n",
+        "    \"name\": \"Subhiksha\",\n",
+        "    \"age\": 20,\n",
+        "    \"marks\": 90\n",
+        "}\n",
+        "\n",
+        "# Check JSON format\n",
+        "try:\n",
+        "    json_string = json.dumps(data)\n",
+        "    print(\"JSON is valid!\")\n",
+        "    print(json_string)\n",
+        "\n",
+        "except Exception as e:\n",
+        "    print(\"JSON is invalid:\", e)"
+      ],
+      "metadata": {
+        "id": "yS3ioWFN0y88",
+        "outputId": "3d5e43d6-b377-4cca-e718-aa86334865ec",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "JSON is valid!\n",
+            "{\"name\": \"Subhiksha\", \"age\": 20, \"marks\": 90}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!pip install jsonschema"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "9PStWFAuGrC5",
+        "outputId": "c686130a-a30c-48a9-a35f-5feea715fa74"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: jsonschema in /usr/local/lib/python3.13/dist-packages (4.26.0)\n",
+            "Requirement already satisfied: attrs>=22.2.0 in /usr/local/lib/python3.13/dist-packages (from jsonschema) (26.1.0)\n",
+            "Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /usr/local/lib/python3.13/dist-packages (from jsonschema) (2025.9.1)\n",
+            "Requirement already satisfied: referencing>=0.28.4 in /usr/local/lib/python3.13/dist-packages (from jsonschema) (0.37.0)\n",
+            "Requirement already satisfied: rpds-py>=0.25.0 in /usr/local/lib/python3.13/dist-packages (from jsonschema) (2026.9.1)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from jsonschema import validate, ValidationError\n",
+        "\n",
+        "schema = {\n",
+        "    \"type\": \"object\",\n",
+        "    \"properties\": {\n",
+        "        \"name\": {\"type\": \"string\"},\n",
+        "        \"age\": {\"type\": \"integer\"},\n",
+        "        \"marks\": {\"type\": \"number\"}\n",
+        "    },\n",
+        "    \"required\": [\"name\", \"age\", \"marks\"]\n",
+        "}\n",
+        "\n",
+        "try:\n",
+        "    validate(instance=data, schema=schema)\n",
+        "    print(\"Schema Validation Passed!\")\n",
+        "except ValidationError as e:\n",
+        "    print(\"Schema Validation Failed:\", e.message)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "OHDN55-nGydX",
+        "outputId": "7647173f-5e2f-48bd-99e6-3e331b95fb9b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Schema Validation Passed!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "invalid_data = {\n",
+        "    \"name\": \"Student\",\n",
+        "    \"age\": \"twenty\",\n",
+        "    \"marks\": 85\n",
+        "}\n",
+        "\n",
+        "try:\n",
+        "    validate(instance=invalid_data, schema=schema)\n",
+        "    print(\"Schema Validation Passed!\")\n",
+        "except ValidationError as e:\n",
+        "    print(\"Invalid JSON Rejected!\")\n",
+        "    print(\"Reason:\", e.message)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "IPGrcKH_H7E2",
+        "outputId": "57470fe5-d171-45e0-844b-91ddbc8db633"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Invalid JSON Rejected!\n",
+            "Reason: 'twenty' is not of type 'integer'\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from jsonschema import validate, ValidationError\n",
+        "\n",
+        "schema = {\n",
+        "    \"type\": \"object\",\n",
+        "    \"properties\": {\n",
+        "        \"name\": {\"type\": \"string\"},\n",
+        "        \"age\": {\"type\": \"integer\"},\n",
+        "        \"marks\": {\"type\": \"number\"}\n",
+        "    },\n",
+        "    \"required\": [\"name\", \"age\", \"marks\"]\n",
+        "}\n",
+        "\n",
+        "attempts = [\n",
+        "    {\"name\": \"Student\", \"age\": \"twenty\", \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": 20, \"marks\": 85}\n",
+        "]\n",
+        "\n",
+        "for i, data in enumerate(attempts, 1):\n",
+        "    try:\n",
+        "        validate(instance=data, schema=schema)\n",
+        "        print(\"Schema Validation Passed!\")\n",
+        "        break\n",
+        "    except ValidationError:\n",
+        "        print(f\"Attempt {i} Failed! Retrying...\")"
+      ],
+      "metadata": {
+        "id": "zQSi21OVILS4",
+        "outputId": "c8a98281-1c9b-4b36-c5f8-655b56244028",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Attempt 1 Failed! Retrying...\n",
+            "Schema Validation Passed!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "invalid_data = {\n",
+        "    \"name\": \"Student\",\n",
+        "    \"age\": 20\n",
+        "}\n",
+        "\n",
+        "try:\n",
+        "    validate(instance=invalid_data, schema=schema)\n",
+        "    print(\"Schema Validation Passed!\")\n",
+        "except ValidationError as e:\n",
+        "    print(\"Missing Field Rejected!\")\n",
+        "    print(\"Reason:\", e.message)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "kemBOAfDJZsx",
+        "outputId": "5e2d9de0-4c71-4e64-b9a2-0bec30426261"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Missing Field Rejected!\n",
+            "Reason: 'marks' is a required property\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from jsonschema import validate, ValidationError\n",
+        "\n",
+        "schema = {\n",
+        "    \"type\": \"object\",\n",
+        "    \"properties\": {\n",
+        "        \"name\": {\"type\": \"string\"},\n",
+        "        \"age\": {\"type\": \"integer\"},\n",
+        "        \"marks\": {\"type\": \"number\"}\n",
+        "    },\n",
+        "    \"required\": [\"name\", \"age\", \"marks\"]\n",
+        "}\n",
+        "\n",
+        "tests = [\n",
+        "    {\"name\": \"Student\", \"age\": 20, \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": \"twenty\", \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": 20}\n",
+        "]\n",
+        "\n",
+        "for i, data in enumerate(tests, 1):\n",
+        "    try:\n",
+        "        validate(instance=data, schema=schema)\n",
+        "        print(f\"Test {i}: Schema Validation Passed!\")\n",
+        "    except ValidationError as e:\n",
+        "        print(f\"Test {i}: Invalid Data Rejected!\")\n",
+        "        print(\"Reason:\", e.message)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "xuByQirhJm9c",
+        "outputId": "24d25aca-0644-4596-c277-d7d896531528"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Test 1: Schema Validation Passed!\n",
+            "Test 2: Invalid Data Rejected!\n",
+            "Reason: 'twenty' is not of type 'integer'\n",
+            "Test 3: Invalid Data Rejected!\n",
+            "Reason: 'marks' is a required property\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from jsonschema import validate, ValidationError\n",
+        "\n",
+        "schema = {\n",
+        "    \"type\": \"object\",\n",
+        "    \"properties\": {\n",
+        "        \"name\": {\"type\": \"string\"},\n",
+        "        \"age\": {\"type\": \"integer\"},\n",
+        "        \"marks\": {\"type\": \"number\"}\n",
+        "    },\n",
+        "    \"required\": [\"name\", \"age\", \"marks\"]\n",
+        "}\n",
+        "\n",
+        "tests = [\n",
+        "    {\"name\": \"Student\", \"age\": 20, \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": \"twenty\", \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": 20}\n",
+        "]\n",
+        "\n",
+        "for i, data in enumerate(tests, 1):\n",
+        "    try:\n",
+        "        validate(instance=data, schema=schema)\n",
+        "        print(f\"Test {i}: Schema Validation Passed!\")\n",
+        "    except ValidationError as e:\n",
+        "        print(f\"Test {i}: Invalid Data Rejected!\")\n",
+        "        print(\"Reason:\", e.message)\n",
+        "\n",
+        "attempts = [\n",
+        "    {\"name\": \"Student\", \"age\": \"twenty\", \"marks\": 85},\n",
+        "    {\"name\": \"Student\", \"age\": 20, \"marks\": 85}\n",
+        "]\n",
+        "\n",
+        "for i, data in enumerate(attempts, 1):\n",
+        "    try:\n",
+        "        validate(instance=data, schema=schema)\n",
+        "        print(\"Retry Successful!\")\n",
+        "        break\n",
+        "    except ValidationError:\n",
+        "        print(f\"Attempt {i} Failed! Retrying...\")"
+      ],
+      "metadata": {
+        "id": "50w3Vv1qKDNr",
+        "outputId": "bd382023-5ee0-442f-aaac-58d7ee61759e",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Test 1: Schema Validation Passed!\n",
+            "Test 2: Invalid Data Rejected!\n",
+            "Reason: 'twenty' is not of type 'integer'\n",
+            "Test 3: Invalid Data Rejected!\n",
+            "Reason: 'marks' is a required property\n",
+            "Attempt 1 Failed! Retrying...\n",
+            "Retry Successful!\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
